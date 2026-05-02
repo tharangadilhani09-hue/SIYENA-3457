@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy - Science Attendance Sync</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background-color: #f4f4f4; overflow-x: hidden; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a0000; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; }
+        .login-box { background: rgba(255,255,255,0.1); padding: 30px; border-radius: 15px; width: 320px; text-align: center; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
+        input[type="email"] { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; font-size: 16px; text-align: center; box-sizing: border-box; }
+        
+        .btn { padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.3s; }
+        .top-header { background-color: #800000; color: white; text-align: center; padding: 20px; font-size: 30px; font-weight: bold; border-bottom: 5px solid #000; }
+        
+        .sub-info { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background-color: white; border-bottom: 1px solid #ccc; font-weight: bold; }
+        
+        /* Table Layout Improvements */
+        .table-outer { position: relative; overflow: auto; max-height: 80vh; margin: 10px; border: 1px solid #000; }
+        table { border-collapse: separate; border-spacing: 0; background: white; min-width: 100%; }
+        th, td { border: 0.5px solid #000; padding: 8px; text-align: center; white-space: nowrap; }
+
+        /* Sticky Logic */
+        .header-row-dark th { background-color: #4d0000; color: white; position: sticky; top: 0; z-index: 10; }
+        .id-col { position: sticky; left: 0; z-index: 15; background: #eee !important; width: 40px; }
+        .name-col { position: sticky; left: 40px; z-index: 15; background: #f9f9f9 !important; font-weight: bold; min-width: 220px; text-align: left; border-right: 2px solid #000 !important; }
+        
+        /* Ensure headers stay above columns when scrolling */
+        .header-row-dark .id-col, .header-row-dark .name-col { z-index: 20; top: 0; }
+
+        .date-input { background: transparent; border: none; color: white; text-align: center; font-weight: bold; width: 75px; font-size: 12px; cursor: pointer; outline: none; }
+        .status-btn { width: 45px; height: 30px; border-radius: 5px; border: 1px solid #ccc; font-weight: bold; cursor: pointer; font-size: 11px; }
+        
+        .btn-pp { background-color: #28a745; color: white; }
+        .btn-ab { background-color: #cc0000; color: white; }
+        .btn-o  { background-color: #ffc107; color: black; }
+        .btn-add-day { background: #000; color: #fff; width: auto; padding: 5px 15px; font-size: 13px; }
+
+        #save-status { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; padding: 10px 20px; border-radius: 30px; display: none; z-index: 3000; }
+    </style>
+</head>
+<body>
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2 style="margin-top:0; color: #ff0000;">SCIENCE ATTENDANCE</h2>
+            <p>විද්‍යුත් තැපෑල ඇතුළත් කරන්න</p>
+            <input type="email" id="u-email" placeholder="tharangadilhani09@gmail.com">
+            <button class="btn" style="background:#ff0000; color:white;" onclick="handleAuth()">LOGIN</button>
+            <button class="btn" style="background:#444; color:white;" onclick="enterAsGuest()">GUEST ලෙස බලන්න</button>
+        </div>
+    </div>
+
+    <div id="main-content" style="display: none;">
+        <div class="top-header">SCIENCE ATTENDANCE</div>
+        <div class="sub-info">
+            <div>GRADE 08 - SCIENCE</div>
+            <button id="addDayBtn" class="btn btn-add-day" onclick="addNewDay()" style="display:none;">+ අලුත් දවසක් එක් කරන්න</button>
+            <div id="user-tag" style="color: #800000;">Guest Access</div>
+        </div>
+        <div class="table-outer">
+            <table>
+                <thead>
+                    <tr class="header-row-dark" id="main-header">
+                        <th class="id-col">ID</th>
+                        <th class="name-col">ශිෂ්‍ය නාමය</th>
+                        </tr>
+                </thead>
+                <tbody id="attendanceBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="save-status">Cloud Synced!</div>
+
+    <script>
+        const firebaseConfig = { apiKey: "AIzaSyC2jaKpSLFUuO6rj0vsEe1d-4bQ5BB32NE", authDomain: "siyena-academy.firebaseapp.com", databaseURL: "https://siyena-academy-default-rtdb.firebaseio.com/", projectId: "siyena-academy", storageBucket: "siyena-academy.firebasestorage.app", messagingSenderId: "578283555155", appId: "G-CG2Z2N17NZ" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        let isEditMode = false;
+        let currentTotalDays = 0;
+        const students = ["LIYAPALA MENDIS", "MANUKA DEWSITH", "RASHELI PABHODA", "MAYUKA DASAMTH", "MAYICAL JAYASANTE", "NETHULI SAKITHMA", "SAVITHRI MONA", "PANUGA CHAWSATH", "PAHANDI MAYOPA", "INDUWARI THEWANI", "INDUWAN THEWANI", "THARANGA PABAYA", "GULIYAK", "MASSAK", "RIJUWAK", "MALAYAK", "WADAYAK", "PABAYAK", "DOLI BOLI", "DOLI AMANDI", "THARUKA DAMSATH", "BOLI AMANDI", "KASUNI UMESHA", "PABASARANI DEWM", "PABASARA DEWMIN", "NETHSARA JAYALATH", "METHUKI AKARSHA", "PABHODA GIHANI", "MINUWAN DEWHAR", "MADHURA NIMASAD", "DINUSHA METHSARA", "MALMI AMAYA", "PABHODA VISHMI", "NETHMI KAVEESHA", "KASUN GANEWATTA", "NAVIN PABASARA", "KASTURI PERERA", "UMAYA PABSARA", "SITHUKA IMAL", "DIWUL IMSARA", "THINAYA MENUKI", "SAHELI HIRUNDIKA", "AHINSA SANUHARI", "SANJANA RUBERU", "GAVINDU NIMESH", "SADEESHA AKITHMI", "NIPUN THEJAN", "DILUNA DAMSATH", "DANUPA NIMETH", "DINULI DILSHARA"];
+
+        function handleAuth() {
+            const email = document.getElementById('u-email').value.trim().toLowerCase();
+            if(email === "tharangadilhani09@gmail.com") {
+                isEditMode = true;
+                document.getElementById('user-tag').innerText = "Admin Account";
+                document.getElementById('addDayBtn').style.display = 'block';
+                showDashboard();
+            } else {
+                alert("වැරදි Gmail ලිපිනයක්!");
+            }
+        }
+
+        function enterAsGuest() {
+            isEditMode = false;
+            document.getElementById('user-tag').innerText = "Guest (Read Only)";
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            loadData();
+        }
+
+        function loadData() {
+            db.ref('attendance/science').on('value', (snapshot) => {
+                const data = snapshot.val() || {};
+                
+                // Get maximum day count from existing data
+                let maxDay = 1;
+                Object.keys(data).forEach(key => {
+                    if(key.startsWith('h_')) {
+                        let num = parseInt(key.split('_')[1]);
+                        if(num > maxDay) maxDay = num;
+                    }
+                });
+                currentTotalDays = maxDay;
+
+                // Header Setup
+                const header = document.getElementById('main-header');
+                header.innerHTML = '<th class="id-col">ID</th><th class="name-col">ශිෂ්‍ය නාමය</th>';
+                for(let d=1; d<=currentTotalDays; d++) {
+                    let key = `h_${d}`;
+                    let val = data[key] || `Day ${d}`;
+                    let editAttr = isEditMode ? `onchange="update('${key}', this.value)"` : `readonly`;
+                    header.innerHTML += `<th><input type="text" class="date-input" value="${val}" ${editAttr}></th>`;
+                }
+
+                // Body Setup
+                const tableBody = document.getElementById('attendanceBody');
+                tableBody.innerHTML = "";
+                students.forEach((name, i) => {
+                    let id = i + 1;
+                    let row = `<tr><td class="id-col">${id}</td><td class="name-col">${name}</td>`;
+                    for(let d=1; d<=currentTotalDays; d++) {
+                        let key = `att_${id}_d${d}`;
+                        let status = data[key] || "-";
+                        let btnClass = getBtnClass(status);
+                        let action = isEditMode ? `onclick="toggleStatus('${key}', '${status}')"` : "style='opacity:0.7; cursor:default;'";
+                        row += `<td><button class="status-btn ${btnClass}" ${action}>${status}</button></td>`;
+                    }
+                    tableBody.innerHTML += row + "</tr>";
+                });
+            });
+        }
+
+        function addNewDay() {
+            if(!isEditMode) return;
+            let nextDay = currentTotalDays + 1;
+            let dateVal = prompt("අලුත් දිනය ඇතුළත් කරන්න (උදා: 04/27):", `Day ${nextDay}`);
+            if(dateVal) {
+                update(`h_${nextDay}`, dateVal);
+            }
+        }
+
+        function getBtnClass(s) {
+            if(s === "PP") return "btn-pp";
+            if(s === "AB") return "btn-ab";
+            if(s === "O") return "btn-o";
+            return "";
+        }
+
+        function toggleStatus(key, current) {
+            if(!isEditMode) return;
+            let next = current === "PP" ? "AB" : (current === "AB" ? "O" : "PP");
+            update(key, next);
+        }
+
+        function update(key, val) {
+            document.getElementById('save-status').style.display = 'block';
+            db.ref('attendance/science/' + key).set(val).then(() => {
+                setTimeout(() => document.getElementById('save-status').style.display = 'none', 500);
+            });
+        }
+    </script>
+</body>
+</html>

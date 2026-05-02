@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 Dashboard - Siyena Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-blue: #00f3ff; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; margin: 0; padding: 20px; }
+        
+        .header { text-align: center; padding: 40px; border-bottom: 2px solid var(--neon-blue); margin-bottom: 40px; }
+        h1 { font-family: 'Orbitron'; text-shadow: 0 0 10px var(--neon-blue); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ලිපින සම්බන්ධ කරන Link Style එක */
+        .db-link { text-decoration: none; color: inherit; }
+
+        .db-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.4s;
+            height: 100%;
+        }
+
+        .db-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .db-card i { font-size: 40px; display: block; margin-bottom: 15px; }
+        .db-card h3 { font-family: 'Orbitron'; font-size: 1.2rem; margin-bottom: 10px; }
+        
+        .attendance { color: #50fa7b; }
+        .marks { color: #f1c40f; }
+        .info { color: #8be9fd; }
+        .fees { color: #ff79c6; }
+        .homework { color: #bd93f9; }
+
+        .back-link { display: inline-block; margin-bottom: 20px; color: var(--neon-blue); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-link">← BACK TO HOME</a>
+
+    <div class="header">
+        <h1>GRADE 8 DASHBOARD</h1>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Attendance -->
+        <a href="ATTENDANCE.HTML" class="db-link">
+            <div class="db-card attendance">
+                <i>📅</i>
+                <h3>Attendance</h3>
+                <p>Click to mark attendance</p>
+            </div>
+        </a>
+
+        <!-- Student Info -->
+        <a href="STUDENT INFORMATION.HTML" class="db-link">
+            <div class="db-card info">
+                <i>🆔</i>
+                <h3>Student Info</h3>
+                <p>Profiles & Details</p>
+            </div>
+        </a>
+
+        <!-- History Fees -->
+        <a href="HISTORY FEES.HTML" class="db-link">
+            <div class="db-card fees">
+                <i>💰</i>
+                <h3>History Fees</h3>
+                <p>Payment Records</p>
+            </div>
+        </a>
+
+        <!-- ICT Fees -->
+        <a href="ICT FEES.HTML" class="db-link">
+            <div class="db-card fees" style="color: #00ffcc;">
+                <i>💻</i>
+                <h3>ICT Fees</h3>
+                <p>Payment Records</p>
+            </div>
+        </a>
+
+        <!-- Homework -->
+        <a href="HOMEWORK.HTML" class="db-link">
+            <div class="db-card homework">
+                <i>📝</i>
+                <h3>Homework</h3>
+                <p>Assignments</p>
+            </div>
+        </a>
+
+        <!-- Fees (General) -->
+        <a href="FEES.HTML" class="db-link">
+            <div class="db-card fees" style="color: #ff5555;">
+                <i>🧪</i>
+                <h3>Science Fees</h3>
+                <p>Payment Records</p>
+            </div>
+        </a>
+    </div>
+
+</body>
+</html>

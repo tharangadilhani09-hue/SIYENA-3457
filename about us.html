@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Siyena Academy</title>
+    <style>
+        :root {
+            --primary: #800000;
+            --secondary: #1a4e6e;
+            --accent: #b33a2b;
+            --bg: #f8f9fa;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            line-height: 1.8; 
+            margin: 0; 
+            color: #333; 
+            background-color: var(--bg);
+        }
+
+        /* Banner Style */
+        .page-header {
+            background: linear-gradient(rgba(128, 0, 0, 0.8), rgba(26, 78, 110, 0.8)), 
+                        url('https://images.unsplash.com/photo-1523050853064-06d639014023?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 8%;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .container { 
+            max-width: 1100px;
+            margin: -80px auto 50px;
+            background: white; 
+            padding: 50px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); 
+        }
+
+        h1 { font-size: 3.5rem; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        h2 { 
+            color: var(--secondary); 
+            border-left: 6px solid var(--primary); 
+            padding-left: 20px; 
+            margin-top: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .content-flex {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .content-flex.reverse { flex-direction: row-reverse; }
+
+        .text-area { flex: 1; min-width: 300px; }
+        
+        .image-area { 
+            flex: 1; 
+            min-width: 300px; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-area:hover { transform: scale(1.03); }
+
+        .image-area img { width: 100%; height: 300px; object-fit: cover; display: block; }
+
+        .back-btn { 
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none; 
+            color: var(--primary); 
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        
+        .back-btn:hover { background: var(--primary); color: white; }
+
+        .highlight { color: var(--primary); font-weight: bold; }
+        
+        ul { list-style: none; padding: 0; }
+        li { 
+            background: #f1f1f1; 
+            margin-bottom: 10px; 
+            padding: 15px 20px; 
+            border-radius: 10px;
+            border-right: 5px solid var(--primary);
+        }
+
+        footer { text-align: center; padding: 40px; color: #777; background: #fff; }
+
+        @media (max-width: 768px) {
+            .container { padding: 25px; margin-top: -50px; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <a href="index.html" class="back-btn">← Back to Home</a>
+        <h1>About Siyena Academy</h1>
+        <p>Empowering Minds, Shaping Futures since 2026</p>
+    </div>
+
+    <div class="container">
+        
+        <!-- Vision Section -->
+        <div class="content-flex">
+            <div class="text-area">
+                <h2>Our Vision & Mission</h2>
+                <p>At <span class="highlight">Siyena Academy</span>, our mission is to redefine the landscape of modern education in Sri Lanka. We believe that every student possesses unique potential. By integrating traditional teaching values with cutting-edge digital resources, we empower students to excel in their academic journey and beyond.</p>
+            </div>
+            <div class="image-area">
+                <img src="https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&w=600&q=80" alt="Education Vision">
+            </div>
+        </div>
+
+        <!-- Science Section -->
+        <div class="content-flex reverse">
+            <div class="text-area">
+                <h2>Science: Exploring the Universe</h2>
+                <p>Our Science program covers everything from the microscopic world of biology to the vast laws of physics and chemistry. We focus on making abstract concepts like genetics and plant physiology easy to visualize and understand.</p>
+                <p>From Newton’s laws to real-world experiments, we ignite curiosity in every student.</p>
+            </div>
+            <div class="image-area">
+                <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80" alt="Science Lab">
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="content-flex">
+            <div class="text-area">
+                <h2>History: Connecting Past to Future</h2>
+                <p>Our History curriculum provides a comprehensive look at both Sri Lankan and World History. We take pride in teaching the ancient kingdoms of Anuradhapura and Polonnaruwa, and the engineering marvels like Sigiriya.</p>
+                <p>Beyond our borders, we explore the rise and fall of great empires and the Industrial Revolution.</p>
+            </div>
+            <div class="image-area">
+                <img src="https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=600&q=80" alt="History">
+            </div>
+        </div>
+
+        <!-- ICT Section -->
+        <div class="content-flex reverse">
+            <div class="text-area">
+                <h2>ICT: The Future is Here</h2>
+                <p>Siyena Academy provides a hands-on approach to technology. We introduce students to the building blocks of the internet—<span class="highlight">HTML, CSS, and JavaScript</span>.</p>
+                <p>Our sessions cover cybersecurity, Artificial Intelligence, and practical web development using tools like Firebase.</p>
+            </div>
+            <div class="image-area">
+                <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80" alt="Coding">
+            </div>
+        </div>
+
+        <section>
+            <h2>Why Choose Siyena Academy?</h2>
+            <ul>
+                <li><strong>Expert Guidance:</strong> Led by passionate educators like Gisara Sasvidu.</li>
+                <li><strong>Integrated Learning:</strong> How Science, History, and ICT intersect.</li>
+                <li><strong>Modern Pedagogy:</strong> Using LMS platforms and video tutorials.</li>
+                <li><strong>Focus on Results:</strong> Proven track record in O/L assessments.</li>
+            </ul>
+        </section>
+
+        <section style="text-align: center; margin-top: 50px;">
+            <h2>Our Commitment</h2>
+            <p>Join us as we build a brighter, more informed, and technologically advanced future together. Whether you are debugging code or analyzing history, we are with you.</p>
+        </section>
+    </div>
+
+    <footer>
+        &copy; 2026 Siyena Academy. All Rights Reserved. <br>
+        Designed for Excellence.
+    </footer>
+
+</body>
+</html>

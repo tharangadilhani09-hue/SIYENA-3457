@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy - Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #800000;
+            --accent: #00f3ff;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #0a0a0a;
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--accent);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+
+        .login-box h2 { font-family: 'Orbitron'; color: var(--accent); margin-bottom: 20px; }
+        
+        .login-box input {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--primary);
+            padding: 12px;
+            color: white;
+            border-radius: 5px;
+            width: 250px;
+            text-align: center;
+            font-family: 'Poppins';
+            outline: none;
+        }
+
+        .login-box button {
+            margin-top: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron';
+            transition: 0.3s;
+        }
+
+        .login-box button:hover { background: #b00000; transform: scale(1.05); }
+
+        /* --- MAIN CONTENT (Hidden until login) --- */
+        #main-content { display: none; }
+
+        /* --- NAVIGATION --- */
+        .navbar {
+            background: rgba(0, 0, 0, 0.95);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo { font-family: 'Orbitron', sans-serif; font-weight: bold; color: var(--accent); font-size: 1.5rem; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links a { text-decoration: none; color: white; font-size: 0.85rem; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- HERO --- */
+        .hero {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1510074377623-8cf13fb86c08?q=80&w=2072&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 3.5rem; text-shadow: 0 0 20px rgba(0, 243, 255, 0.5); margin: 0; }
+        .hero p { color: var(--accent); letter-spacing: 3px; margin-top: 10px; }
+
+        /* --- ACADEMIC SECTION WITH MATRIX RAIN --- */
+        .grades-wrapper {
+            position: relative;
+            padding: 100px 0;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #matrix-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; opacity: 0.5;
+        }
+
+        .container { position: relative; z-index: 5; width: 85%; max-width: 1200px; }
+
+        h2 { font-family: 'Orbitron', sans-serif; color: var(--accent); text-align: center; margin-bottom: 50px; letter-spacing: 3px; }
+        h2::after { content: ''; display: block; width: 80px; height: 3px; background: var(--primary); margin: 15px auto; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 45px 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            color: white;
+            transition: 0.4s;
+            display: block;
+        }
+
+        .card:hover { 
+            transform: translateY(-10px); 
+            border-color: var(--accent); 
+            background: rgba(128, 0, 0, 0.2);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .icon { font-size: 50px; display: block; margin-bottom: 20px; }
+        .card h3 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; margin: 0; }
+
+        .paper-bank-link { margin-top: 50px; text-align: center; }
+        .btn-paper {
+            display: inline-block;
+            padding: 20px 40px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+            text-decoration: none;
+            font-family: 'Orbitron';
+            font-weight: bold;
+            transition: 0.3s;
+            letter-spacing: 2px;
+        }
+        .btn-paper:hover { background: var(--accent); color: #000; box-shadow: 0 0 30px var(--accent); }
+
+        footer { text-align: center; padding: 50px; background: #050505; border-top: 1px solid rgba(255,255,255,0.05); }
+        footer span { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- Login Section -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2>ACCESS PORTAL</h2>
+            <p>Enter Student/Admin Password</p>
+            <input type="password" id="passInput" placeholder="Password Here...">
+            <br>
+            <button onclick="checkPass()">ENTER ACADEMY</button>
+            <p id="errorMsg" style="color: red; margin-top: 10px; font-size: 0.8rem;"></p>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="main-content">
+        <nav class="navbar">
+            <div class="logo">SIYENA ACADEMY</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about us.html">About Us</a>
+                <a href="results.html">Results</a>
+                <a href="TEST MARKS.HTML">Test Marks</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <h1>SIYENA ACADEMY</h1>
+            <p>Future of Digital Education</p>
+        </header>
+
+        <section class="grades-wrapper">
+            <canvas id="matrix-canvas"></canvas>
+            <div class="container">
+                <h2>ACADEMIC GRADES</h2>
+                <div class="grid">
+                    <a href="#" class="card"><span class="icon">📘</span><h3>Grade 6</h3></a>
+                    <a href="#" class="card"><span class="icon">📕</span><h3>Grade 7</h3></a>
+                    <a href="grade 8.html" class="card"><span class="icon">📗</span><h3>Grade 8</h3></a>
+                    <a href="#" class="card"><span class="icon">📙</span><h3>Grade 9</h3></a>
+                    <a href="#" class="card"><span class="icon">📓</span><h3>Grade 10</h3></a>
+                    <a href="#" class="card"><span class="icon">🎓</span><h3>Grade 11</h3></a>
+                </div>
+
+                <div class="paper-bank-link">
+                    <a href="PAPER BANK.html" class="btn-paper">GO TO PAPER BANK 🚀</a>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            &copy; 2026 Siyena Academy | Developed by <span>Gisara</span>
+        </footer>
+    </div>
+
+    <script>
+        // --- Password Logic ---
+        function checkPass() {
+            const pass = document.getElementById("passInput").value;
+            const correctPass = "SIYENA@3457";
+            
+            if (pass === correctPass) {
+                document.getElementById("login-overlay").style.display = "none";
+                document.getElementById("main-content").style.display = "block";
+                initMatrix(); // Start matrix effect after login
+            } else {
+                document.getElementById("errorMsg").innerText = "Invalid Password! Try Again.";
+            }
+        }
+
+        // Allow 'Enter' key to trigger login
+        document.getElementById("passInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkPass();
+            }
+        });
+
+        // --- Matrix Animation ---
+        function initMatrix() {
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = document.querySelector('.grades-wrapper').offsetHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            const binary = "01";
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+
+            for (let x = 0; x < columns; x++) { drops[x] = 1; }
+
+            function draw() {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#00f3ff"; 
+                ctx.font = fontSize + "px Orbitron";
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = binary.charAt(Math.floor(Math.random() * binary.length));
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 33);
+        }
+    </script>
+</body>
+</html>

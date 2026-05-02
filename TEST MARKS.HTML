@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy - Firebase Cloud System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK Scripts (Compat version for easier integration) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <style>
+        :root { --neon-red: #ff4444; --neon-blue: #00f3ff; --neon-green: #39ff14; --neon-gold: #f1c40f; }
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .marks-section { background: rgba(255, 255, 255, 0.03); padding: 25px; border-radius: 15px; border: 1px solid var(--neon-red); margin-bottom: 40px; box-shadow: 0 0 15px rgba(255, 68, 68, 0.1); }
+        .test-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--neon-red); padding-bottom: 15px; margin-bottom: 20px; }
+        .test-input { background: transparent; border: 1px solid var(--neon-blue); color: white; padding: 10px; border-radius: 5px; font-family: 'Orbitron'; width: 350px; }
+        h1 { font-family: 'Orbitron'; text-align: center; color: var(--neon-red); text-transform: uppercase; letter-spacing: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: rgba(255, 68, 68, 0.1); color: var(--neon-red); padding: 12px; border: 1px solid rgba(255,255,255,0.1); font-family: 'Orbitron'; }
+        td { padding: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .no-col { color: var(--neon-gold); font-weight: bold; width: 40px; }
+        .mark-input { width: 65px; background: rgba(255,255,255,0.05); border: 1px solid var(--neon-blue); color: white; text-align: center; border-radius: 4px; padding: 5px; }
+        .grade-a { color: var(--neon-green); font-weight: bold; text-shadow: 0 0 5px var(--neon-green); }
+        .grade-f { color: var(--neon-red); font-weight: bold; }
+        .btn-panel { position: sticky; bottom: 20px; background: rgba(10,10,10,0.95); padding: 15px; text-align: center; border-radius: 50px; border: 1px solid var(--neon-blue); z-index: 100; box-shadow: 0 0 20px rgba(0, 243, 255, 0.3); }
+        .btn { padding: 12px 25px; border-radius: 25px; cursor: pointer; border: none; font-family: 'Orbitron'; font-weight: bold; transition: 0.3s; margin: 0 8px; text-transform: uppercase; }
+        .add-btn { background: var(--neon-blue); color: black; }
+        .save-btn { background: var(--neon-green); color: black; }
+        .clear-btn { background: var(--neon-red); color: white; }
+        .btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>CLOUD MARKS SYSTEM</h1>
+        <div id="all-tests-container"></div>
+        <div class="btn-panel">
+            <button class="btn add-btn" onclick="addNewTestTable()">+ ADD TEST TABLE</button>
+            <button class="btn save-btn" onclick="saveToCloud()">SYNC TO CLOUD</button>
+            <button class="btn clear-btn" onclick="clearEverything()">RESET SYSTEM</button>
+        </div>
+    </div>
+
+    <script>
+        // --- YOUR FIREBASE CONFIGURATION (From Screenshot) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2jakpSLFUuO6rj0vseE1d-4bQ5BB32NE",
+            authDomain: "siyena-academy.firebaseapp.com",
+            databaseURL: "https://siyena-academy-default-rtdb.firebaseio.com",
+            projectId: "siyena-academy",
+            storageBucket: "siyena-academy.firebasestorage.app",
+            messagingSenderId: "578283555155",
+            appId: "1:578283555155:web:9f4acf8be2e9b6a637b9a6",
+            measurementId: "G-CG2Z2N17NZ"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const studentNames = ["Liyapala Mendis", "Manuka Dewsith", "Rasheli Pabhoda", "Mayuka Dasamth", "Mayical Jayasante", "Nethuli Sakithma", "Savithri Mona", "Panuga Chawsath", "Pahandi Mayopa", "Induwari Thewani", "Induwan Thewani", "Tharanga Pabaya", "Guliyak", "Massak", "Rijuwak", "Malayak", "Wadayak", "Pabayak", "Doli Boli", "Doli Amandi", "Tharuka Damsath", "Boli Amandi", "Kasuni Umesha", "Pabasarani Dewm", "Pabasara Dewmin", "Nethsara Jayalath", "Methuki Akarsha", "Pabhoda Gihani", "Minuwan Dewhar", "Madhura Nimasad", "Dinusha Methsara", "Malmi Amaya", "Pabhoda Vishmi", "Nethmi Kaveesha", "Kasun Ganevatta", "Navin Pabasara", "Kasturi Perera", "Umaya Pabsara", "Sithuka Imal", "Diwul Imsara", "Thinaya Menuki", "Saheli Hirundika", "Ahinsa Sanuhari", "Sanjana Ruberu", "Gavindu Nimesh", "Sadeesha Akithmi", "Nipun Thejan", "Diluna Damsath", "Danupa Nimeth", "Dinuli Dilshara"];
+
+        let testCount = 0;
+
+        function getGrade(m) {
+            if (m >= 75) return "A";
+            if (m >= 65) return "B";
+            if (m >= 55) return "C";
+            if (m >= 35) return "S";
+            return "F";
+        }
+
+        function addNewTestTable(savedData = null) {
+            testCount++;
+            const container = document.getElementById('all-tests-container');
+            const section = document.createElement('div');
+            section.className = 'marks-section';
+            const testTitle = savedData ? savedData.name : `Unit Test ${testCount}`;
+            
+            section.innerHTML = `
+                <div class="test-header">
+                    <input type="text" class="test-input" id="name-${testCount}" value="${testTitle}">
+                    <span style="color: var(--neon-gold); font-family: 'Orbitron'; font-weight: bold;">ID: ${testCount}</span>
+                </div>
+                <table>
+                    <thead><tr><th style="width:40px;">No.</th><th>Student Name</th><th>Marks</th><th>Grade</th><th>Rank</th></tr></thead>
+                    <tbody>
+                        ${studentNames.map((name, i) => {
+                            const mark = savedData ? savedData.marks[i] : 0;
+                            const grade = getGrade(mark);
+                            return `
+                            <tr>
+                                <td class="no-col">${i}</td>
+                                <td style="text-align:left;">${name}</td>
+                                <td><input type="number" class="mark-input" value="${mark}" oninput="updateResults(${testCount})" id="m-${testCount}-${i}"></td>
+                                <td id="g-${testCount}-${i}" class="${grade === 'A' ? 'grade-a' : (grade === 'F' ? 'grade-f' : '')}">${grade}</td>
+                                <td id="r-${testCount}-${i}" style="font-weight:bold; color:var(--neon-blue);">-</td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.appendChild(section);
+            updateResults(testCount);
+        }
+
+        function updateResults(tId) {
+            let data = studentNames.map((_, i) => ({ index: i, score: parseFloat(document.getElementById(`m-${tId}-${i}`).value) || 0 }));
+            data.forEach(item => {
+                const grade = getGrade(item.score);
+                const gCell = document.getElementById(`g-${tId}-${item.index}`);
+                gCell.innerText = grade;
+                gCell.className = (grade === 'A' || grade === 'B') ? 'grade-a' : (grade === 'F' ? 'grade-f' : '');
+            });
+            let sorted = [...data].sort((a, b) => b.score - a.score);
+            data.forEach(item => { document.getElementById(`r-${tId}-${item.index}`).innerText = sorted.findIndex(s => s.score === item.score) + 1; });
+        }
+
+        function saveToCloud() {
+            let allTests = [];
+            for (let i = 1; i <= testCount; i++) {
+                const nameInput = document.getElementById(`name-${i}`);
+                if (nameInput) {
+                    const name = nameInput.value;
+                    const marks = studentNames.map((_, si) => document.getElementById(`m-${i}-${si}`).value);
+                    allTests.push({ name, marks });
+                }
+            }
+            database.ref('siyena_marks/').set(allTests)
+                .then(() => alert("✅ Data Synced to Cloud Successfully!"))
+                .catch((error) => alert("Error: " + error.message));
+        }
+
+        function loadFromCloud() {
+            database.ref('siyena_marks/').once('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    document.getElementById('all-tests-container').innerHTML = '';
+                    testCount = 0;
+                    data.forEach(test => addNewTestTable(test));
+                } else {
+                    addNewTestTable();
+                }
+            });
+        }
+
+        function clearEverything() {
+            if(confirm("Are you sure? This will delete all cloud data!")) {
+                database.ref('siyena_marks/').remove().then(() => location.reload());
+            }
+        }
+
+        // Run on start
+        loadFromCloud();
+    </script>
+</body>
+</html>
